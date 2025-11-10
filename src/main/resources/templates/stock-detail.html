@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${stock.name} + ' - 주식 커뮤니티'">종목 상세</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="header">
+    <h1 th:text="${stock.name}">종목명</h1>
+    <p th:text="${stock.market} + ' | ' + ${stock.code}">KOSPI | 000000</p>
+    <p th:text="${stock.description}">종목 설명</p>
+    <a class="back-link" th:href="@{/}">← 목록으로</a>
+</header>
+<main class="container detail-container">
+    <section class="chart-section">
+        <h2>가격 추이</h2>
+        <canvas id="priceChart"></canvas>
+    </section>
+
+    <section class="comment-section">
+        <h2>커뮤니티 의견</h2>
+        <form th:action="@{'/stocks/' + ${stock.code} + '/comments'}" method="post" th:object="${commentForm}" class="comment-form">
+            <div class="form-field">
+                <label for="author">닉네임</label>
+                <input id="author" type="text" th:field="*{author}" placeholder="닉네임을 입력하세요" required/>
+                <p class="field-error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></p>
+            </div>
+            <div class="form-field">
+                <label for="content">내용</label>
+                <textarea id="content" th:field="*{content}" placeholder="종목에 대한 의견을 남겨주세요" required></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></p>
+            </div>
+            <button type="submit">등록</button>
+        </form>
+
+        <div class="comment-list">
+            <article class="comment" th:each="comment : ${comments}">
+                <header>
+                    <strong th:text="${comment.author}">사용자</strong>
+                    <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01 10:00</span>
+                </header>
+                <p th:text="${comment.content}">의견 내용</p>
+            </article>
+            <p th:if="${comments.isEmpty()}">아직 등록된 의견이 없습니다. 가장 먼저 의견을 남겨보세요!</p>
+        </div>
+    </section>
+</main>
+<script th:inline="javascript">
+    const stockCode = [[${stock.code}]];
+    fetch(`/api/stocks/${stockCode}/prices`)
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('priceChart');
+            const labels = data.map(item => item.date);
+            const prices = data.map(item => item.closePrice);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: '종가',
+                        data: prices,
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                        tension: 0.2,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: value => new Intl.NumberFormat('ko-KR').format(value) + '원'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+</script>
+</body>
+</html>
