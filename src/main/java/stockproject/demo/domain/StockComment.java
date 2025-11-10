@@ -38,14 +38,19 @@ public class StockComment {
     @Column(nullable = false, length = 1000)
     private String content;
 
+    @Column(name = "password_hash", nullable = false, length = 100)
+    private String passwordHash;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
-    public static StockComment create(Stock stock, String author, String content, LocalDateTime createdAt) {
+    public static StockComment create(Stock stock, String author, String content, String passwordHash,
+                                      LocalDateTime createdAt) {
         return StockComment.builder()
                 .stock(stock)
                 .author(author)
                 .content(content)
+                .passwordHash(passwordHash)
                 .createdAt(createdAt)
                 .build();
     }

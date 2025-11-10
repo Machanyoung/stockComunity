@@ -6,10 +6,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import stockproject.demo.domain.Stock;
 import stockproject.demo.domain.StockComment;
 import stockproject.demo.service.StockCommentService;
@@ -58,7 +60,26 @@ public class StockViewController {
             return "stock-detail";
         }
 
-        commentService.createComment(stock, commentRequest.getAuthor(), commentRequest.getContent());
+        commentService.createComment(stock, commentRequest.getAuthor(), commentRequest.getContent(),
+                commentRequest.getPassword());
+        return "redirect:/stocks/" + code;
+    }
+
+    @PostMapping("/stocks/{code}/comments/{commentId}/delete")
+    public String deleteComment(@PathVariable String code,
+                                @PathVariable Long commentId,
+                                @RequestParam(name = "password", required = false) String password,
+                                Model model) {
+        Stock stock = stockService.getStockByCode(code);
+        if (!StringUtils.hasText(password) || !commentService.deleteComment(stock, commentId, password)) {
+            List<StockComment> comments = commentService.findLatestComments(stock);
+            model.addAttribute("stock", stock);
+            model.addAttribute("comments", comments);
+            model.addAttribute("deleteErrorCommentId", commentId);
+            model.addAttribute("deleteErrorMessage", "비밀번호가 일치하지 않습니다.");
+            return "stock-detail";
+        }
+
         return "redirect:/stocks/" + code;
     }
 }

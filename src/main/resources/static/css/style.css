@@ -135,6 +135,45 @@ button[type="submit"]:hover {
     margin-bottom: 0.5rem;
 }
 
+.delete-form {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    align-items: center;
+}
+
+.delete-form input[type="password"] {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid #cbd5f5;
+    font-family: inherit;
+}
+
+.delete-form button {
+    padding: 0.5rem 1rem;
+    background-color: #ef4444;
+    border: none;
+    border-radius: 0.5rem;
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.delete-form button:hover {
+    opacity: 0.9;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
 .comment-date {
     color: #64748b;
     font-size: 0.875rem;
