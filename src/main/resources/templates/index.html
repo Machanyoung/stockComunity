@@ -1,10 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>주식 커뮤니티</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
 </head>
 <body>
-
+<header class="header">
+    <h1>주식 커뮤니티</h1>
+    <p>관심 있는 종목을 선택해 상세 정보와 의견을 확인해보세요.</p>
+</header>
+<main class="container">
+    <section>
+        <h2>상장 종목</h2>
+        <table class="stock-table">
+            <thead>
+            <tr>
+                <th>종목 코드</th>
+                <th>종목명</th>
+                <th>시장</th>
+                <th>상세</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="stock : ${stocks}">
+                <td th:text="${stock.code}">000000</td>
+                <td th:text="${stock.name}">샘플 종목</td>
+                <td th:text="${stock.market}">KOSPI</td>
+                <td><a th:href="@{'/stocks/' + ${stock.code}}">바로가기</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<footer class="footer">
+    <small>샘플 데이터가 자동으로 생성됩니다. 실제 투자에 사용하지 마세요.</small>
+</footer>
 </body>
 </html>
