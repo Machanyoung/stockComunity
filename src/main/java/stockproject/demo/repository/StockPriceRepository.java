@@ -11,4 +11,6 @@ public interface StockPriceRepository extends JpaRepository<StockPrice, Long> {
     List<StockPrice> findAllByStockOrderByPriceDateAsc(Stock stock);
 
     List<StockPrice> findAllByStockAndPriceDateBetweenOrderByPriceDateAsc(Stock stock, LocalDate startDate, LocalDate endDate);
+
+    boolean existsByStock(Stock stock);
 }
