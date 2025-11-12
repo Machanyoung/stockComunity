@@ -108,7 +108,7 @@ public class SampleDataInitializer {
 
     private record SeedStockRow(String code, String name, String market, String description) {
         private SeedStockRow {
-            this.description = StringUtils.hasText(description)
+            description = StringUtils.hasText(description)
                     ? description
                     : name + "에 대한 간단한 설명을 입력해보세요.";
         }
