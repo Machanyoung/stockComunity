@@ -6,8 +6,10 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
@@ -21,7 +23,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder
 @Entity
-@Table(name = "stock_comments")
+@Table(name = "stock_comments", indexes = {
+        @Index(name = "idx_stock_comment_stock_created_at", columnList = "stock_id, created_at")
+})
 public class StockComment {
 
     @Id
@@ -53,5 +57,12 @@ public class StockComment {
                 .passwordHash(passwordHash)
                 .createdAt(createdAt)
                 .build();
+    }
+
+    @PrePersist
+    private void prePersist() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
     }
 }
