@@ -6,11 +6,10 @@
     <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body th:attr="data-stock-code=${stock.code}">
+<body>
 <header class="header">
     <h1 th:text="${stock.name}">종목명</h1>
-    <p th:text="${stock.market + ' | ' + stock.code}">KOSPI | 000000</p>
-    <p th:text="${stock.description}">종목 설명</p>
+    <p th:text="${stock.market + ' | ' + stock.code}">KOSPI | 000000</p>    <p th:text="${stock.description}">종목 설명</p>
     <a class="back-link" th:href="@{/}">← 목록으로</a>
 </header>
 <main class="container detail-container">
@@ -47,7 +46,7 @@
 
     <section class="comment-section">
         <h2>커뮤니티 의견</h2>
-        <form th:action="@{|/stocks/${stock.code}/comments|}" method="post" th:object="${commentForm}" class="comment-form">
+        <form th:action="@{'/stocks/' + ${stock.code} + '/comments'}" method="post" th:object="${commentForm}" class="comment-form">
             <div class="form-field">
                 <label for="author">닉네임</label>
                 <input id="author" type="text" th:field="*{author}" placeholder="닉네임을 입력하세요" required/>
@@ -73,7 +72,7 @@
                     <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01 10:00</span>
                 </header>
                 <p th:text="${comment.content}">의견 내용</p>
-                <form class="delete-form" th:action="@{|/stocks/${stock.code}/comments/${comment.id}/delete|}" method="post">
+                <form class="delete-form" th:action="@{'/stocks/' + ${stock.code} + '/comments/' + ${comment.id} + '/delete'}" method="post">
                     <label>
                         <span class="visually-hidden">비밀번호</span>
                         <input type="password" name="password" placeholder="비밀번호" required/>
@@ -86,9 +85,9 @@
         </div>
     </section>
 </main>
-<script>
-    const stockCode = document.body.dataset.stockCode;
-    fetch('/api/stocks/' + stockCode + '/prices')
+<script th:inline="javascript">
+    const stockCode = [${stock.code}];
+    fetch(`/api/stocks/${stockCode}/prices`)
         .then(response => response.json())
         .then(data => {
             const ctx = document.getElementById('priceChart');
@@ -124,7 +123,7 @@
     const numberFormatter = new Intl.NumberFormat('ko-KR');
     const currencyFormatter = new Intl.NumberFormat('ko-KR');
 
-    fetch('/api/stocks/' + stockCode + '/quote')
+    fetch(`/api/stocks/${stockCode}/quote`)
         .then(response => {
             if (!response.ok) {
                 throw new Error('quote_fetch_failed');

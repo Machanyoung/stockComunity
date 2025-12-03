@@ -23,7 +23,7 @@ import stockproject.demo.repository.StockRepository;
 @RequiredArgsConstructor
 public class SampleDataInitializer {
 
-    private static final int PRICE_SAMPLE_DAYS = 60;
+    private static final int PRICE_SAMPLE_DAYS = 30;
 
     private final StockRepository stockRepository;
     private final StockPriceRepository priceRepository;
@@ -40,6 +40,7 @@ public class SampleDataInitializer {
             return;
         }
 
+        //예외처리
         if (!StringUtils.hasText(stockSeedQuery)) {
             log.warn("stock.seed.query 속성이 설정되지 않아 샘플 데이터 초기화를 건너뜁니다.");
             return;
@@ -52,7 +53,7 @@ public class SampleDataInitializer {
                             rs.getString("code"),
                             rs.getString("name"),
                             rs.getString("market"),
-                            rs.getString("description")));
+                            rs.getString("description")));//디스크립션 추가
         } catch (DataAccessException e) {
             log.error("stock.seed.query 실행 중 오류가 발생하여 샘플 데이터 초기화를 건너뜁니다.", e);
             return;
@@ -110,7 +111,7 @@ public class SampleDataInitializer {
         private SeedStockRow {
             description = StringUtils.hasText(description)
                     ? description
-                    : name + "에 대한 간단한 설명을 입력해보세요.";
+                    : (name + "에 대한 간단한 설명을 입력해보세요.");
         }
     }
 }
