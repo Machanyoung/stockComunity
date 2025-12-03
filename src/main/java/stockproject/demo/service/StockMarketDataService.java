@@ -14,6 +14,7 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
 
@@ -23,6 +24,9 @@ import org.springframework.util.FileCopyUtils;
 public class StockMarketDataService {
 
     private final ObjectMapper objectMapper;
+
+    @Value("${stock.python.executable:python3}")
+    private String pythonExecutable;
     private Path scriptPath;
 
     @jakarta.annotation.PostConstruct
@@ -49,7 +53,7 @@ public class StockMarketDataService {
             return Optional.empty();
         }
 
-        ProcessBuilder builder = new ProcessBuilder("python", scriptPath.toAbsolutePath().toString(), code);
+        ProcessBuilder builder = new ProcessBuilder(pythonExecutable, scriptPath.toAbsolutePath().toString(), code);
         builder.redirectErrorStream(true);
 
         try {
