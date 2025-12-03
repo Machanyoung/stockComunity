@@ -15,15 +15,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 import stockproject.demo.domain.Stock;
 import stockproject.demo.domain.StockComment;
 import stockproject.demo.service.StockCommentService;
+import stockproject.demo.service.StockMarketDataService;
 import stockproject.demo.service.StockService;
 import stockproject.demo.web.dto.StockCommentRequest;
+import stockproject.demo.web.dto.StockPriceResponse;
 
 @Controller
 @RequiredArgsConstructor
-public class StockViewController {
+    public class StockViewController {
 
     private final StockService stockService;
     private final StockCommentService commentService;
+    private final StockMarketDataService marketDataService;
 
     @ModelAttribute("commentForm")
     public StockCommentRequest commentForm() {
@@ -40,9 +43,16 @@ public class StockViewController {
     @GetMapping("/stocks/{code}")
     public String stockDetail(@PathVariable String code, Model model) {
         Stock stock = stockService.getStockByCode(code);
+        List<StockPriceResponse> prices = stockService.getPrices(stock).stream()
+                .map(StockPriceResponse::from)
+                .toList();
+        StockMarketDataService.StockQuote quote = marketDataService.fetchRealtimeQuote(code).orElse(null);
         List<StockComment> comments = commentService.findLatestComments(stock);
 
         model.addAttribute("stock", stock);
+        model.addAttribute("prices", prices);
+        model.addAttribute("latestPrice", prices.isEmpty() ? null : prices.get(prices.size() - 1));
+        model.addAttribute("quote", quote);
         model.addAttribute("comments", comments);
         return "stock-detail";
     }

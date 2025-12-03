@@ -15,26 +15,42 @@
 <main class="container detail-container">
     <section class="realtime-section">
         <div class="realtime-header">
-            <h2>실시간 시세 (pykrx)</h2>
-            <p class="quote-status" data-quote-status>실시간 데이터를 불러오는 중...</p>
+            <h2>시세 정보</h2>
+            <p class="quote-status" data-quote-status
+               th:text="${quote != null ? 'pykrx 실시간 시세를 불러왔습니다.' : '실시간 시세를 불러오지 못해 최근 저장된 정보를 표시합니다.'}">
+                실시간 데이터를 불러오는 중...
+            </p>
         </div>
         <div class="quote-grid">
             <div class="quote-card">
                 <p class="label">현재가</p>
-                <strong class="value" data-quote-close>-</strong>
-                <small class="hint" data-quote-date></small>
+                <strong class="value" data-quote-close
+                        th:text="${quote != null ? #numbers.formatInteger(quote.close, 0, 'COMMA') + '원' : latestPrice != null ? #numbers.formatInteger(latestPrice.closePrice(), 0, 'COMMA') + '원 (최근 종가)' : '-'}">
+                    -
+                </strong>
+                <small class="hint" data-quote-date
+                       th:text="${quote != null ? #temporals.format(quote.date, 'yyyy-MM-dd') + ' 기준' : latestPrice != null ? #temporals.format(latestPrice.date(), 'yyyy-MM-dd') + ' 기준' : ''}"></small>
             </div>
             <div class="quote-card">
                 <p class="label">시가 / 고가 / 저가</p>
-                <strong class="value" data-quote-ohlc>-</strong>
+                <strong class="value" data-quote-ohlc
+                        th:text="${quote != null ? #numbers.formatInteger(quote.open, 0, 'COMMA') + ' / ' + #numbers.formatInteger(quote.high, 0, 'COMMA') + ' / ' + #numbers.formatInteger(quote.low, 0, 'COMMA') + ' 원' : '실시간 데이터 없음'}">
+                    -
+                </strong>
             </div>
             <div class="quote-card">
                 <p class="label">거래량</p>
-                <strong class="value" data-quote-volume>-</strong>
+                <strong class="value" data-quote-volume
+                        th:text="${quote != null ? #numbers.formatInteger(quote.volume, 0, 'COMMA') + ' 주' : '실시간 데이터 없음'}">
+                    -
+                </strong>
             </div>
             <div class="quote-card">
                 <p class="label">시가총액</p>
-                <strong class="value" data-quote-market-cap>-</strong>
+                <strong class="value" data-quote-market-cap
+                        th:text="${quote != null && quote.marketCap != null ? #numbers.formatInteger(quote.marketCap, 0, 'COMMA') + '원' : '실시간 데이터 없음'}">
+                    -
+                </strong>
             </div>
         </div>
     </section>
@@ -86,63 +102,35 @@
     </section>
 </main>
 <script th:inline="javascript">
-    const stockCode = [${stock.code}];
-    fetch(`/api/stocks/${stockCode}/prices`)
-        .then(response => response.json())
-        .then(data => {
-            const ctx = document.getElementById('priceChart');
-            const labels = data.map(item => item.date);
-            const prices = data.map(item => item.closePrice);
+    const priceData = /*[[${prices}]]*/ [];
+    const ctx = document.getElementById('priceChart');
+    const labels = priceData.map(item => item.date);
+    const prices = priceData.map(item => item.closePrice);
 
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [{
-                        label: '종가',
-                        data: prices,
-                        borderColor: '#2563eb',
-                        backgroundColor: 'rgba(37, 99, 235, 0.2)',
-                        tension: 0.2,
-                        fill: true,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    scales: {
-                        y: {
-                            ticks: {
-                                callback: value => new Intl.NumberFormat('ko-KR').format(value) + '원'
-                            }
-                        }
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: '종가',
+                data: prices,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                tension: 0.2,
+                fill: true,
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    ticks: {
+                        callback: value => new Intl.NumberFormat('ko-KR').format(value) + '원'
                     }
                 }
-            });
-        });
-
-    const numberFormatter = new Intl.NumberFormat('ko-KR');
-    const currencyFormatter = new Intl.NumberFormat('ko-KR');
-
-    fetch(`/api/stocks/${stockCode}/quote`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('quote_fetch_failed');
             }
-            return response.json();
-        })
-        .then(quote => {
-            document.querySelector('[data-quote-close]').textContent = `${currencyFormatter.format(quote.close)}원`;
-            document.querySelector('[data-quote-date]').textContent = `${quote.date} 기준`;
-            document.querySelector('[data-quote-ohlc]').textContent = `${currencyFormatter.format(quote.open)} / ${currencyFormatter.format(quote.high)} / ${currencyFormatter.format(quote.low)} 원`;
-            document.querySelector('[data-quote-volume]').textContent = `${numberFormatter.format(quote.volume)} 주`;
-            document.querySelector('[data-quote-market-cap]').textContent = quote.marketCap
-                ? `${currencyFormatter.format(quote.marketCap)}원`
-                : '정보 없음';
-            document.querySelector('[data-quote-status]').textContent = 'pykrx로 실시간 시세를 불러왔습니다.';
-        })
-        .catch(() => {
-            document.querySelector('[data-quote-status]').textContent = '실시간 시세를 불러오지 못했습니다. pykrx/Python 환경을 확인해주세요.';
-        });
+        }
+    });
 </script>
 </body>
 </html>
