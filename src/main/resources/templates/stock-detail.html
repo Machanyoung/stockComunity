@@ -6,7 +6,7 @@
     <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
+<body th:attr="data-stock-code=${stock.code}">
 <header class="header">
     <h1 th:text="${stock.name}">종목명</h1>
     <p th:text="${stock.market + ' | ' + stock.code}">KOSPI | 000000</p>
@@ -86,8 +86,8 @@
         </div>
     </section>
 </main>
-<script th:inline="javascript">
-    const stockCode = /*[[${stock.code}]]*/ '';
+<script>
+    const stockCode = document.body.dataset.stockCode;
     fetch('/api/stocks/' + stockCode + '/prices')
         .then(response => response.json())
         .then(data => {
