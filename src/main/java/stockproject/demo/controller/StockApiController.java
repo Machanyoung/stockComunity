@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import stockproject.demo.domain.Stock;
 import stockproject.demo.domain.StockPrice;
 import stockproject.demo.service.StockService;
+import stockproject.demo.service.StockMarketDataService;
 import stockproject.demo.web.dto.StockPriceResponse;
 
 @RestController
@@ -22,6 +23,7 @@ import stockproject.demo.web.dto.StockPriceResponse;
 public class StockApiController {
 
     private final StockService stockService;
+    private final StockMarketDataService marketDataService;
 
     @GetMapping("/{code}/prices")
     public ResponseEntity<List<StockPriceResponse>> getStockPrices(@PathVariable String code,
@@ -44,5 +46,14 @@ public class StockApiController {
                 .map(StockPriceResponse::from)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{code}/quote")
+    public ResponseEntity<?> getRealtimeQuote(@PathVariable String code) {
+        stockService.getStockByCode(code);
+        return marketDataService.fetchRealtimeQuote(code)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(503)
+                        .body("실시간 시세를 불러올 수 없습니다. Python/pykrx 환경을 확인해주세요."));
     }
 }
