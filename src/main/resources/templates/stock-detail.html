@@ -6,14 +6,40 @@
     <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css"/>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
+<body th:attr="data-stock-code=${stock.code}">
 <header class="header">
     <h1 th:text="${stock.name}">종목명</h1>
-    <p th:text="${stock.market} + ' | ' + ${stock.code}">KOSPI | 000000</p>
+    <p th:text="${stock.market + ' | ' + stock.code}">KOSPI | 000000</p>
     <p th:text="${stock.description}">종목 설명</p>
     <a class="back-link" th:href="@{/}">← 목록으로</a>
 </header>
 <main class="container detail-container">
+    <section class="realtime-section">
+        <div class="realtime-header">
+            <h2>실시간 시세 (pykrx)</h2>
+            <p class="quote-status" data-quote-status>실시간 데이터를 불러오는 중...</p>
+        </div>
+        <div class="quote-grid">
+            <div class="quote-card">
+                <p class="label">현재가</p>
+                <strong class="value" data-quote-close>-</strong>
+                <small class="hint" data-quote-date></small>
+            </div>
+            <div class="quote-card">
+                <p class="label">시가 / 고가 / 저가</p>
+                <strong class="value" data-quote-ohlc>-</strong>
+            </div>
+            <div class="quote-card">
+                <p class="label">거래량</p>
+                <strong class="value" data-quote-volume>-</strong>
+            </div>
+            <div class="quote-card">
+                <p class="label">시가총액</p>
+                <strong class="value" data-quote-market-cap>-</strong>
+            </div>
+        </div>
+    </section>
+
     <section class="chart-section">
         <h2>가격 추이</h2>
         <canvas id="priceChart"></canvas>
@@ -21,7 +47,7 @@
 
     <section class="comment-section">
         <h2>커뮤니티 의견</h2>
-        <form th:action="@{'/stocks/' + ${stock.code} + '/comments'}" method="post" th:object="${commentForm}" class="comment-form">
+        <form th:action="@{|/stocks/${stock.code}/comments|}" method="post" th:object="${commentForm}" class="comment-form">
             <div class="form-field">
                 <label for="author">닉네임</label>
                 <input id="author" type="text" th:field="*{author}" placeholder="닉네임을 입력하세요" required/>
@@ -47,7 +73,7 @@
                     <span class="comment-date" th:text="${#temporals.format(comment.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01 10:00</span>
                 </header>
                 <p th:text="${comment.content}">의견 내용</p>
-                <form class="delete-form" th:action="@{'/stocks/' + ${stock.code} + '/comments/' + ${comment.id} + '/delete'}" method="post">
+                <form class="delete-form" th:action="@{|/stocks/${stock.code}/comments/${comment.id}/delete|}" method="post">
                     <label>
                         <span class="visually-hidden">비밀번호</span>
                         <input type="password" name="password" placeholder="비밀번호" required/>
@@ -60,9 +86,9 @@
         </div>
     </section>
 </main>
-<script th:inline="javascript">
-    const stockCode = [[${stock.code}]];
-    fetch(`/api/stocks/${stockCode}/prices`)
+<script>
+    const stockCode = document.body.dataset.stockCode;
+    fetch('/api/stocks/' + stockCode + '/prices')
         .then(response => response.json())
         .then(data => {
             const ctx = document.getElementById('priceChart');
@@ -93,6 +119,30 @@
                     }
                 }
             });
+        });
+
+    const numberFormatter = new Intl.NumberFormat('ko-KR');
+    const currencyFormatter = new Intl.NumberFormat('ko-KR');
+
+    fetch('/api/stocks/' + stockCode + '/quote')
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('quote_fetch_failed');
+            }
+            return response.json();
+        })
+        .then(quote => {
+            document.querySelector('[data-quote-close]').textContent = `${currencyFormatter.format(quote.close)}원`;
+            document.querySelector('[data-quote-date]').textContent = `${quote.date} 기준`;
+            document.querySelector('[data-quote-ohlc]').textContent = `${currencyFormatter.format(quote.open)} / ${currencyFormatter.format(quote.high)} / ${currencyFormatter.format(quote.low)} 원`;
+            document.querySelector('[data-quote-volume]').textContent = `${numberFormatter.format(quote.volume)} 주`;
+            document.querySelector('[data-quote-market-cap]').textContent = quote.marketCap
+                ? `${currencyFormatter.format(quote.marketCap)}원`
+                : '정보 없음';
+            document.querySelector('[data-quote-status]').textContent = 'pykrx로 실시간 시세를 불러왔습니다.';
+        })
+        .catch(() => {
+            document.querySelector('[data-quote-status]').textContent = '실시간 시세를 불러오지 못했습니다. pykrx/Python 환경을 확인해주세요.';
         });
 </script>
 </body>
