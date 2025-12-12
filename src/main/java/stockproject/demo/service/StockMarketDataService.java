@@ -17,6 +17,10 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileCopyUtils;
+import java.util.List;
+import java.util.Collections;
+import com.fasterxml.jackson.core.type.TypeReference;
+
 
 @Slf4j
 @Service
@@ -28,6 +32,8 @@ public class StockMarketDataService {
     @Value("${stock.python.executable:python3}")
     private String pythonExecutable;
     private Path scriptPath;
+    private Path historyScriptPath;
+
 
     @jakarta.annotation.PostConstruct
     void preparePythonScript() {
@@ -44,6 +50,18 @@ public class StockMarketDataService {
             log.info("Prepared pykrx helper script at {}", scriptPath.toAbsolutePath());
         } catch (IOException e) {
             log.warn("Failed to copy pykrx helper script", e);
+        }
+
+        ClassPathResource historyResource = new ClassPathResource("scripts/pykrx_history.py");
+        if (historyResource.exists()) {
+            try (InputStream inputStream = historyResource.getInputStream()) {
+                Path tempScript = Files.createTempFile("pykrx_history", ".py");
+                Files.copy(inputStream, tempScript, StandardCopyOption.REPLACE_EXISTING);
+                this.historyScriptPath = tempScript;
+                log.info("Prepared pykrx history script at{}", historyScriptPath.toAbsolutePath());
+            } catch (IOException e) {
+                log.warn("Failed to copy pykrx history script",e);
+            }
         }
     }
 
@@ -84,9 +102,41 @@ public class StockMarketDataService {
         }
     }
 
+    public List<HistoryPrice> fetchHistoryPrice(String code) {
+        if (historyScriptPath == null) {
+           return Collections.emptyList();
+        }
+
+        ProcessBuilder builder = new ProcessBuilder(pythonExecutable, historyScriptPath.toAbsolutePath().toString(), code);
+        builder.redirectErrorStream(true);
+
+        try {
+            Process process = builder.start();
+            String output;
+            try (InputStream inputStream = process.getInputStream()) {
+                output = new String(FileCopyUtils.copyToByteArray(inputStream), StandardCharsets.UTF_8);
+            }
+
+            //JSON 배열 파싱
+            List<HistoryPrice> history = objectMapper.readValue(output, new TypeReference<List<HistoryPrice>>() {});
+            return history;
+
+        } catch (Exception e) {
+            log.warn("Failed to fetch history price", e);
+            return Collections.emptyList();
+        }
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record PykrxQuotePayload(boolean success, StockQuote quote, String error) {
     }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record HistoryPrice(
+            @JsonFormat(pattern ="yyyy-MM-dd") LocalDate date,
+            double close
+    ) {}
+    
 
     public record StockQuote(@JsonFormat(pattern = "yyyy-MM-dd") LocalDate date,
                              double open,

@@ -43,9 +43,17 @@ import stockproject.demo.web.dto.StockPriceResponse;
     @GetMapping("/stocks/{code}")
     public String stockDetail(@PathVariable String code, Model model) {
         Stock stock = stockService.getStockByCode(code);
-        List<StockPriceResponse> prices = stockService.getPrices(stock).stream()
-                .map(StockPriceResponse::from)
+
+        //pykrx 데이터 사용 컨트롤러
+        List<StockMarketDataService.HistoryPrice> historyPrices = marketDataService.fetchHistoryPrice(code);
+        List<StockPriceResponse> prices = historyPrices.stream()
+                .map(h-> new StockPriceResponse(h.date(), h.close()))
                 .toList();
+
+        //더미 데이터 사용 컨트롤러
+        /*List<StockPriceResponse> prices = stockService.getPrices(stock).stream()
+                .map(StockPriceResponse::from)
+                .toList();*/
         StockMarketDataService.StockQuote quote = marketDataService.fetchRealtimeQuote(code).orElse(null);
         List<StockComment> comments = commentService.findLatestComments(stock);
 

@@ -32,21 +32,8 @@ public class StockService {
         return stockRepository.findByCode(code);
     }
 
-    public List<StockPrice> getPrices(Stock stock) {
-        return stockPriceRepository.findAllByStockOrderByPriceDateAsc(stock);
-    }
-
-    public List<StockPrice> getPricesBetween(Stock stock, LocalDate startDate, LocalDate endDate) {
-        return stockPriceRepository.findAllByStockAndPriceDateBetweenOrderByPriceDateAsc(stock, startDate, endDate);
-    }
-
     @Transactional
     public Stock save(Stock stock) {
         return stockRepository.save(stock);
-    }
-
-    @Transactional
-    public void saveAllPrices(List<StockPrice> prices) {
-        stockPriceRepository.saveAll(prices);
     }
 }

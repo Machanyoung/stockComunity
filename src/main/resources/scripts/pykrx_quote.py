@@ -1,11 +1,14 @@
 import datetime
 import json
 import sys
+import warnings
+
+warnings.filterwarnings("ignore")
 from typing import Any, Dict
 
 try:
-    from pykrx import stock  # type: ignore
-except Exception as exc:  # pragma: no cover - runtime dependency
+    from pykrx import stock
+except Exception as exc:
     print(json.dumps({
         "success": False,
         "error": f"pykrx import error: {exc}"
