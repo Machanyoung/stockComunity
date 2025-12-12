@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import stockproject.demo.domain.Stock;
-import stockproject.demo.domain.StockPrice;
 import stockproject.demo.service.StockService;
 import stockproject.demo.service.StockMarketDataService;
 import stockproject.demo.web.dto.StockPriceResponse;
@@ -33,9 +32,7 @@ public class StockApiController {
                                                                    @RequestParam(required = false)
                                                                    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
                                                                    LocalDate end) {
-        Stock stock = stockService.getStockByCode(code);
 
-        List<StockPrice> prices;
         //파이썬 스크립트로 실제 history 가져오기
         List<StockMarketDataService.HistoryPrice> historyPrices = marketDataService.fetchHistoryPrice(code);
 

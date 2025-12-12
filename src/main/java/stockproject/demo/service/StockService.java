@@ -8,8 +8,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import stockproject.demo.domain.Stock;
-import stockproject.demo.domain.StockPrice;
-import stockproject.demo.repository.StockPriceRepository;
 import stockproject.demo.repository.StockRepository;
 
 @Service
@@ -18,8 +16,6 @@ import stockproject.demo.repository.StockRepository;
 public class StockService {
 
     private final StockRepository stockRepository;
-    private final StockPriceRepository stockPriceRepository;
-
     public List<Stock> findAllStocks() {
         return stockRepository.findAll(Sort.by(Sort.Direction.ASC, "name"));
     }

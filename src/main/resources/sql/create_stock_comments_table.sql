@@ -1,5 +1,5 @@
 -- USE <stock_db>; 이후 아래 CREATE TABLE만 실행하면 됩니다.
-
+-- StockComment 파일에서 관리되어 자동 생성되므로, 수동으로 만들때만 활용
 CREATE TABLE IF NOT EXISTS stock_comments (
     id BIGINT NOT NULL AUTO_INCREMENT,
     stock_id BIGINT NOT NULL,
