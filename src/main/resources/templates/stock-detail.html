@@ -32,16 +32,27 @@
                        th:text="${quote != null ? #temporals.format(quote.date, 'yyyy-MM-dd') + ' 기준' : latestPrice != null ? #temporals.format(latestPrice.date(), 'yyyy-MM-dd') + ' 기준' : ''}"></small>
             </div>
             <div class="quote-card">
-                <p class="label">시가 / 고가 / 저가</p>
-                <strong class="value" data-quote-ohlc
-                        th:text="${quote != null ? #numbers.formatInteger(quote.open, 0, 'COMMA') + ' / ' + #numbers.formatInteger(quote.high, 0, 'COMMA') + ' / ' + #numbers.formatInteger(quote.low, 0, 'COMMA') + ' 원' : '실시간 데이터 없음'}">
-                    -
-                </strong>
+                <p class="label">시가 / 고가 / 저가 상세</p>
+                <div class="ohlc-container" th:if="${quote != null}">
+                    <div class="ohlc-row">
+                        <span class="type">시가 :</span>
+                        <span class="price" th:text="${#numbers.formatInteger(quote.open, 0, 'COMMA') + '원'}"></span>
+                    </div>
+                    <div class="ohlc-row">
+                        <span class="type">고가 :</span>
+                        <span class="price high" th:text="${#numbers.formatInteger(quote.high, 0, 'COMMA') + '원'}"></span>
+                    </div>
+                    <div class="ohlc-row">
+                        <span class="type">저가 :</span>
+                        <span class="price low" th:text="${#numbers.formatInteger(quote.low, 0, 'COMMA') + '원'}"></span>
+                    </div>
+                </div>
+                <strong class="value" th:unless="${quote != null}">실시간 데이터 없음</strong>
             </div>
             <div class="quote-card">
                 <p class="label">거래량</p>
                 <strong class="value" data-quote-volume
-                        th:text="${quote != null ? #numbers.formatInteger(quote.volume, 0, 'COMMA') + ' 주' : '실시간 데이터 없음'}">
+                        th:text="${quote != null ? #numbers.formatInteger(quote.volume, 0, 'COMMA') + '주' : '실시간 데이터 없음'}">
                     -
                 </strong>
             </div>

@@ -250,3 +250,37 @@ button[type="submit"]:hover {
         grid-template-columns: 1fr;
     }
 }
+
+/* 시가/고가/저가 상세 박스 스타일 */
+.ohlc-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem; /* 줄 간격 */
+    margin-top: 0.5rem;
+}
+
+.ohlc-row {
+    display: flex;
+    align-items: center;
+    font-size: 1.1rem;
+    color: var(--secondary);
+}
+
+.ohlc-row .type {
+    width: 60px; /* '시가 :', '고가 :' 글자 영역 너비 고정 */
+    color: #64748b;
+    font-weight: 500;
+}
+
+.ohlc-row .price {
+    font-weight: 700;
+}
+
+/* 고가(빨강), 저가(파랑) 색상 강조 */
+.ohlc-row .price.high {
+    color: #ef4444;
+}
+
+.ohlc-row .price.low {
+    color: #2563eb;
+}
