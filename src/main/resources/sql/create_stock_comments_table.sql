@@ -1,6 +1,4 @@
--- SQL DDL for the stock comments table used by the application.
--- Option A (권장): 주식 종목 테이블과 동일한 DB/스키마에 생성해 외래키 무결성을 보장합니다.
---   이 경우 USE <stock_db>; 이후 아래 CREATE TABLE만 실행하면 됩니다.
+-- USE <stock_db>; 이후 아래 CREATE TABLE만 실행하면 됩니다.
 
 CREATE TABLE IF NOT EXISTS stock_comments (
     id BIGINT NOT NULL AUTO_INCREMENT,

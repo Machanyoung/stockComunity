@@ -36,7 +36,7 @@ body {
 }
 
 .container {
-    max-width: 960px;
+    max-width: 1280px;
     margin: 2rem auto;
     padding: 0 1.5rem;
 }
@@ -68,7 +68,8 @@ body {
 
 .detail-container {
     display: grid;
-    grid-template-columns: 2fr 1fr;
+    /*댓글창 7:3*/
+    grid-template-columns: 7fr 3fr;
     gap: 2rem;
 }
 
@@ -135,7 +136,7 @@ body {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    margin-bottom: 2rem;
+    padding: 1rem;
 }
 
 .form-field label {
