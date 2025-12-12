@@ -50,10 +50,6 @@ import stockproject.demo.web.dto.StockPriceResponse;
                 .map(h-> new StockPriceResponse(h.date(), h.close()))
                 .toList();
 
-        //더미 데이터 사용 컨트롤러
-        /*List<StockPriceResponse> prices = stockService.getPrices(stock).stream()
-                .map(StockPriceResponse::from)
-                .toList();*/
         StockMarketDataService.StockQuote quote = marketDataService.fetchRealtimeQuote(code).orElse(null);
         List<StockComment> comments = commentService.findLatestComments(stock);
 

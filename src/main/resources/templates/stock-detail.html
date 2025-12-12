@@ -25,11 +25,19 @@
             <div class="quote-card">
                 <p class="label">현재가</p>
                 <strong class="value" data-quote-close
-                        th:text="${quote != null ? #numbers.formatInteger(quote.close, 0, 'COMMA') + '원' : latestPrice != null ? #numbers.formatInteger(latestPrice.closePrice(), 0, 'COMMA') + '원 (최근 종가)' : '-'}">
+                        th:if="${quote != null}"
+                        th:text="${#numbers.formatInteger(quote.close, 0, 'COMMA') + '원'}">
+                </strong>
+
+                <strong class="value" data-quote-close
+                        th:if="${quote == null and latestPrice != null}"
+                        th:text="${#numbers.formatInteger(latestPrice.closePrice(), 0, 'COMMA') + '원 (최근 종가)'}">
+                </strong>
+
+                <strong class="value" data-quote-close
+                        th:if="${quote == null and latestPrice == null}">
                     -
                 </strong>
-                <small class="hint" data-quote-date
-                       th:text="${quote != null ? #temporals.format(quote.date, 'yyyy-MM-dd') + ' 기준' : latestPrice != null ? #temporals.format(latestPrice.date(), 'yyyy-MM-dd') + ' 기준' : ''}"></small>
             </div>
             <div class="quote-card">
                 <p class="label">시가 / 고가 / 저가 상세</p>
