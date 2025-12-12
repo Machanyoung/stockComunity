@@ -36,15 +36,19 @@ public class StockApiController {
         Stock stock = stockService.getStockByCode(code);
 
         List<StockPrice> prices;
-        if (start != null && end != null) {
-            prices = stockService.getPricesBetween(stock, start, end);
-        } else {
-            prices = stockService.getPrices(stock);
-        }
+        //파이썬 스크립트로 실제 history 가져오기
+        List<StockMarketDataService.HistoryPrice> historyPrices = marketDataService.fetchHistoryPrice(code);
 
-        List<StockPriceResponse> response = prices.stream()
-                .map(StockPriceResponse::from)
+        List<StockPriceResponse> response = historyPrices.stream()
+                .filter(price -> {
+                    if(start != null && price.date().isBefore(start)) return false;
+                    if(end != null && price.date().isAfter(end)) return false;
+                    return true;
+                })
+                .map(price -> new StockPriceResponse(price.date(), price.close()))
                 .collect(Collectors.toList());
+
+
         return ResponseEntity.ok(response);
     }
 
