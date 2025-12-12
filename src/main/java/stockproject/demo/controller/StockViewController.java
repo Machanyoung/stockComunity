@@ -61,6 +61,7 @@ import stockproject.demo.web.dto.StockPriceResponse;
         return "stock-detail";
     }
 
+    //댓글 매핑
     @PostMapping("/stocks/{code}/comments")
     public String createComment(@PathVariable String code,
                                 @Valid @ModelAttribute("commentForm") StockCommentRequest commentRequest,
